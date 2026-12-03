@@ -1,5 +1,3 @@
-build_platform:
-  osx_arm64: osx_64
 conda_build:
   error_overdepending: true
   error_overlinking: true
@@ -11,4 +9,5 @@ github:
 provider:
   linux_aarch64: azure
   linux_ppc64le: azure
+  osx_arm64: default
 test: native_and_emulated
