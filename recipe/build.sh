@@ -17,6 +17,13 @@ elif [[ "${target_platform}" == linux-* ]]; then
     export CFLAGS="${CFLAGS} -Wno-incompatible-pointer-types -Wno-implicit-int"
 fi
 
+# The build process tries to compile a single C++ test program, which can cause
+# problems if the build environment contains a C++ compiler that's not part of
+# the conda-forge toolchain. We can avoid this (without adding the
+# otherwise-unneded C++ dep) by just ensuring that the configure script finds no
+# useful C++ compiler.
+export CXX=false
+
 configure_args=(
     --disable-dependency-tracking
     --disable-silent-rules
