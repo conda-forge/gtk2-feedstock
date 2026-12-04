@@ -14,7 +14,15 @@ if [[ "${target_platform}" == osx-* ]]; then
 elif [[ "${target_platform}" == linux-* ]]; then
     export GDKTARGET="x11"
     export LDFLAGS="${LDFLAGS} -Wl,-rpath=${PREFIX}/lib"
+    export CFLAGS="${CFLAGS} -Wno-incompatible-pointer-types -Wno-implicit-int"
 fi
+
+# The build process tries to compile a single C++ test program, which can cause
+# problems if the build environment contains a C++ compiler that's not part of
+# the conda-forge toolchain. We can avoid this (without adding the
+# otherwise-unneded C++ dep) by just ensuring that the configure script finds no
+# useful C++ compiler.
+export CXX=false
 
 configure_args=(
     --disable-dependency-tracking
@@ -37,12 +45,13 @@ if [[ "$CONDA_BUILD_CROSS_COMPILATION" == 1 ]]; then
     export NM=($CC_FOR_BUILD -print-prog-name=nm)
     export LDFLAGS=${LDFLAGS//$PREFIX/$BUILD_PREFIX}
     export PKG_CONFIG_PATH=${BUILD_PREFIX}/lib/pkgconfig
-
-    # Unset them as we're ok with builds that are either slow or non-portable
-    unset CFLAGS
-    unset CPPFLAGS
     export host_alias=$build_alias
-    export PKG_CONFIG_PATH=$BUILD_PREFIX/lib/pkgconfig
+
+    # The cross-compiler probably won't accept all of the same flags as the main
+    # compiler, but this is a throwaway build so it's OK to blank out CFLAGS.
+    # But, we need to adapt CPPFLAGS as a template for our include-file settings.
+    export CPPFLAGS=${CPPFLAGS//$PREFIX/$BUILD_PREFIX}
+    unset CFLAGS
 
     ../configure --prefix=$BUILD_PREFIX "${configure_args[@]}"
 
