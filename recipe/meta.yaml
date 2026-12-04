@@ -24,7 +24,7 @@ build:
 requirements:
   build:
     - make
-    - pkg-config
+    - pkgconf
     - perl *
     - gnuconfig  # [unix]
     - gobject-introspection
