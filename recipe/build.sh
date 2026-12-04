@@ -38,12 +38,13 @@ if [[ "$CONDA_BUILD_CROSS_COMPILATION" == 1 ]]; then
     export NM=($CC_FOR_BUILD -print-prog-name=nm)
     export LDFLAGS=${LDFLAGS//$PREFIX/$BUILD_PREFIX}
     export PKG_CONFIG_PATH=${BUILD_PREFIX}/lib/pkgconfig
-
-    # Unset them as we're ok with builds that are either slow or non-portable
-    unset CFLAGS
-    unset CPPFLAGS
     export host_alias=$build_alias
-    export PKG_CONFIG_PATH=$BUILD_PREFIX/lib/pkgconfig
+
+    # The cross-compiler probably won't accept all of the same flags as the main
+    # compiler, but this is a throwaway build so it's OK to blank out CFLAGS.
+    # But, we need to adapt CPPFLAGS as a template for our include-file settings.
+    export CPPFLAGS=${CPPFLAGS//$PREFIX/$BUILD_PREFIX}
+    unset CFLAGS
 
     ../configure --prefix=$BUILD_PREFIX "${configure_args[@]}"
 
